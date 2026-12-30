@@ -82,30 +82,9 @@ footer{text-align:center;padding:24px;background:#0a0611;color:#d9bd7b;font-size
 
 </div>
 </section>
-
 <section class="products" id="products">
 <h2 class="heading">✦ हमारे प्रोडक्ट्स ✦</h2>
-
-<div class="product">
-<div class="emoji">💅</div>
-<h3>नेल पेंट</h3>
-<p>कीमत: ₹20 प्रति पीस</p>
-<a class="btn" href="https://wa.me/919340440973?text=मुझे%20नेल%20पेंट%20चाहिए">पूछताछ करें</a>
-</div>
-
-<div class="product">
-<div class="emoji">💄</div>
-<h3>लिपस्टिक</h3>
-<p>कीमत: ₹80 प्रति पीस</p>
-<a class="btn" href="https://wa.me/919340440973?text=मुझे%20लिपस्टिक%20चाहिए">पूछताछ करें</a>
-</div>
-
-<div class="product">
-<div class="emoji">💍</div>
-<h3>चूड़ी बॉक्स</h3>
-<p>कीमत: ₹40 प्रति पीस</p>
-<a class="btn" href="https://wa.me/919340440973?text=मुझे%20चूड़ी%20बॉक्स%20चाहिए">पूछताछ करें</a>
-</div>
+<div id="productList">प्रोडक्ट लोड हो रहे हैं...</div>
 </section>
 
 <section class="about" id="about">
@@ -129,6 +108,50 @@ footer{text-align:center;padding:24px;background:#0a0611;color:#d9bd7b;font-size
 Gandhi Chowk, Nagod<br>
 आपका अपना शॉपिंग स्टोर
 </footer>
+<script>
+const sheetURL = "https://docs.google.com/spreadsheets/d/1nztGjfR8TqR80qBsajaXhIyp4rSrJq1-qXX7Z3npl0c/gviz/tq?tqx=out:json&sheet=WebsiteData";
 
+fetch(sheetURL)
+.then(response => response.text())
+.then(result => {
+  const json = JSON.parse(result.substring(result.indexOf("{"), result.lastIndexOf("}") + 1));
+  const rows = json.table.rows;
+  const list = document.getElementById("productList");
+  list.innerHTML = "";
+
+  rows.forEach(row => {
+    const cells = row.c || [];
+    const name = cells[1]?.v || "";
+    const price = cells[2]?.v || "";
+    const category = cells[3]?.v || "";
+    const photo = cells[4]?.v || "";
+    const description = cells[5]?.v || "";
+    const status = cells[6]?.v || "";
+
+    if (!name || String(status).toLowerCase() !== "active") return;
+
+    const item = document.createElement("div");
+    item.className = "product";
+
+    const image = photo
+      ? `<img src="${photo}" alt="${name}" style="width:100%;height:150px;object-fit:contain">`
+      : "";
+
+    item.innerHTML = `
+      ${image}
+      <h3>${name}</h3>
+      <p>कीमत: ₹${price}</p>
+      <p>${category}</p>
+      <p>${description}</p>
+    `;
+    list.appendChild(item);
+  });
+
+  if (!list.children.length) list.innerText = "अभी कोई प्रोडक्ट उपलब्ध नहीं है।";
+})
+.catch(() => {
+  document.getElementById("productList").innerText = "प्रोडक्ट लोड नहीं हो पाए।";
+});
+</script>
 </body>
 </html>
